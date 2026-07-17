@@ -1,0 +1,28 @@
+# macOS files
+.DS_Store
+
+# Environment variables and secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Terraform local files
+terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+crash.*.log
+
+# Terraform generated plans
+*.tfplan
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
