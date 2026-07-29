@@ -1,14 +1,90 @@
 # Highly Available Docker Web Application on AWS
 
-## Project status
-
-**Current stage:** Stage 11 — Application deployed successfully behind an ALB
-
 ## Project goal
 
 This project demonstrates how to design, deploy, monitor and test a highly available Dockerised web application on AWS.
 
-The infrastructure will first be created manually in the AWS Management Console to build practical understanding. It will then be recreated with Terraform and validated using GitHub Actions.
+The infrastructure was first created manually in the AWS Management Console to build practical understanding. It will then be recreated with Terraform and validated using GitHub Actions.
+
+## Architecture diagram
+
+![Highly available AWS web application architecture](docs/architecture/aws-ha-webapp-architecture.png)
+
+### Request flow
+
+1. A user sends an HTTP request to the Application Load Balancer.
+2. The ALB listener accepts traffic on port 80.
+3. The listener forwards the request to `portfolio-web-tg`.
+4. The target group checks the `/health` endpoint and routes traffic only to healthy EC2 instances.
+5. The Auto Scaling Group maintains two EC2 instances across two Availability Zones.
+6. Each instance runs the Flask application inside a Docker container using Gunicorn.
+
+## Technologies used
+
+| Area | Technology |
+|---|---|
+| Cloud platform | Amazon Web Services |
+| Region | Europe (London), `eu-west-2` |
+| Networking | Amazon VPC, public subnets, route tables and Internet Gateway |
+| Traffic management | Application Load Balancer and target group |
+| Compute | Amazon EC2 and EC2 Auto Scaling |
+| Operating system | Amazon Linux 2023 |
+| Containers | Docker |
+| Application | Python, Flask and Gunicorn |
+| Security | Security groups, IAM roles and Systems Manager Session Manager |
+| Monitoring | Amazon CloudWatch metrics and alarms |
+| Automation | Bash user data |
+| Version control | Git and GitHub |
+| Infrastructure as code | Terraform — planned |
+| Continuous integration | GitHub Actions — planned |
+
+## Network design
+
+The application was deployed inside a custom VPC using the CIDR block `10.20.0.0/16`.
+
+Two public subnets were created in separate Availability Zones:
+
+| Subnet | CIDR | Availability Zone |
+|---|---|---|
+| `portfolio-public-subnet-1` | `10.20.1.0/24` | `eu-west-2a` |
+| `portfolio-public-subnet-2` | `10.20.2.0/24` | `eu-west-2b` |
+
+Both subnets use a public route table containing:
+
+```text
+10.20.0.0/16 → local
+0.0.0.0/0 → portfolio-ha-igw
+```
+
+The local route enables communication within the VPC. The default route sends external IPv4 traffic through the Internet Gateway.
+
+## Security design
+
+The project separates public load-balancer access from application-server access.
+
+### Application Load Balancer security group
+
+`portfolio-alb-sg` allows:
+
+- Inbound HTTP on port 80 from `0.0.0.0/0`
+- Outbound traffic to application targets
+
+### EC2 security group
+
+`portfolio-ec2-sg` allows:
+
+- Inbound HTTP on port 80 only from `portfolio-alb-sg`
+- No inbound SSH access
+- Outbound connectivity for updates and AWS service communication
+
+The EC2 instances are managed using AWS Systems Manager Session Manager. This avoids exposing SSH port 22 and removes the need to manage private SSH keys.
+
+The `portfolio-ec2-role` IAM role provides temporary permissions through:
+
+- `AmazonSSMManagedInstanceCore`
+- `CloudWatchAgentServerPolicy`
+
+No long-lived AWS access keys are stored on the instances.
 
 ## Planned architecture
 
