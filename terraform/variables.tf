@@ -15,3 +15,21 @@ variable "environment" {
   type        = string
   default     = "portfolio"
 }
+
+variable "vpc_cidr" {
+  description = "CIDR block for the Terraform-managed VPC."
+  type        = string
+  default     = "10.30.0.0/16"
+}
+
+variable "public_subnet_1_cidr" {
+  description = "CIDR block for the first public subnet."
+  type        = string
+  default     = "10.30.1.0/24"
+}
+
+variable "public_subnet_2_cidr" {
+  description = "CIDR block for the second public subnet."
+  type        = string
+  default     = "10.30.2.0/24"
+}
