@@ -35,3 +35,13 @@ output "ec2_security_group_id" {
   description = "Security group attached to the EC2 instances."
   value       = aws_security_group.ec2.id
 }
+
+output "ec2_iam_role_name" {
+  description = "Name of the IAM role used by EC2 instances."
+  value       = aws_iam_role.ec2.name
+}
+
+output "ec2_instance_profile_name" {
+  description = "Name of the EC2 IAM instance profile."
+  value       = aws_iam_instance_profile.ec2.name
+}
