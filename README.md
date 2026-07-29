@@ -2,7 +2,7 @@
 
 ## Project status
 
-**Current stage:** Stage 1 — Account safety, cost controls and repository setup
+**Current stage:** Stage 11 — Application deployed successfully behind an ALB
 
 ## Project goal
 
@@ -52,22 +52,30 @@ The application will run on at least two EC2 instances distributed across two Av
 
 ## Implementation stages
 
-* [x] Stage 1 — Account safety, budgets and repository
-* [ ] Stage 2 — VPC creation
-* [ ] Stage 3 — Subnets, Internet Gateway and routing
-* [ ] Stage 4 — Security groups and IAM
-* [ ] Stage 5 — Docker application
-* [ ] Stage 6 — Launch template and user data
-* [ ] Stage 7 — Target group and health checks
-* [ ] Stage 8 — Application Load Balancer
-* [ ] Stage 9 — Auto Scaling Group
-* [ ] Stage 10 — CloudWatch monitoring
-* [ ] Stage 11 — Failover testing
-* [ ] Stage 12 — Architecture diagram and final documentation
-* [ ] Stage 13 — Resource cleanup
-* [ ] Stage 14 — Terraform implementation
-* [ ] Stage 15 — GitHub Actions workflow
+- [x] Stage 2 — VPC creation
+- [x] Stage 3 — Subnets, Internet Gateway and routing
+- [x] Stage 4 — Security groups and IAM
+- [x] Stage 5 — Docker application
+- [x] Stage 6 — Launch template and user data
+- [x] Stage 7 — Target group and health checks
+- [x] Stage 8 — Application Load Balancer
+- [x] Stage 9 — Auto Scaling Group
+
 
 ## Current architecture
 
-No application infrastructure has been deployed yet. Account security and cost controls are being completed before resource creation.
+The manual AWS deployment is now operational in the Europe (London) Region.
+
+The environment currently includes:
+
+- A custom VPC using `10.20.0.0/16`
+- Two public subnets across `eu-west-2a` and `eu-west-2b`
+- An Internet Gateway and public route table
+- An internet-facing Application Load Balancer
+- A target group using the `/health` endpoint
+- An Auto Scaling Group maintaining two EC2 instances
+- Amazon Linux 2023 instances running the Dockerised Flask application
+- EC2 instances accepting HTTP traffic only from the ALB security group
+- Systems Manager and CloudWatch permissions through an EC2 IAM role
+
+The application has been tested successfully through the ALB DNS name, and requests have been served by instances in both Availability Zones.
