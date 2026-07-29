@@ -25,3 +25,13 @@ output "public_route_table_id" {
   description = "ID of the public route table."
   value       = aws_route_table.public.id
 }
+
+output "alb_security_group_id" {
+  description = "Security group attached to the Application Load Balancer."
+  value       = aws_security_group.alb.id
+}
+
+output "ec2_security_group_id" {
+  description = "Security group attached to the EC2 instances."
+  value       = aws_security_group.ec2.id
+}
