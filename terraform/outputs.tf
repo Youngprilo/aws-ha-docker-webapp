@@ -80,3 +80,13 @@ output "application_url" {
   description = "HTTP URL of the deployed application."
   value       = "http://${aws_lb.web.dns_name}"
 }
+
+output "autoscaling_group_name" {
+  description = "Name of the Auto Scaling Group."
+  value       = aws_autoscaling_group.web.name
+}
+
+output "autoscaling_group_arn" {
+  description = "ARN of the Auto Scaling Group."
+  value       = aws_autoscaling_group.web.arn
+}
