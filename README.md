@@ -155,3 +155,139 @@ The environment currently includes:
 - Systems Manager and CloudWatch permissions through an EC2 IAM role
 
 The application has been tested successfully through the ALB DNS name, and requests have been served by instances in both Availability Zones.
+
+## Validation and testing
+
+The deployment was validated through the Application Load Balancer DNS name.
+
+### Load balancing test
+
+Multiple requests were sent to the `/health` endpoint. Responses showed different EC2 hostnames, confirming that the Application Load Balancer distributed traffic across instances in both Availability Zones.
+
+### Self-healing test
+
+One EC2 instance was deliberately terminated while the Auto Scaling Group desired capacity remained at two.
+
+Observed result:
+
+- The application remained available through the remaining healthy target
+- The Auto Scaling Group detected the missing capacity
+- A replacement EC2 instance launched automatically
+- The user-data script installed Docker and started the application
+- The replacement registered with the target group
+- The new target became healthy in approximately four minutes
+
+### Systems Manager test
+
+An EC2 instance was accessed using Systems Manager Session Manager.
+
+The test confirmed:
+
+- No SSH port was required
+- No private key was required
+- The session ran as `ssm-user`
+- The Docker container was running
+- The local `/health` endpoint returned a successful response
+
+## Monitoring
+
+Two CloudWatch alarms were created:
+
+| Alarm | Metric | Condition |
+|---|---|---|
+| `portfolio-healthy-host-count-low` | `HealthyHostCount` | Lower than 2 for 2 consecutive 1-minute periods |
+| `portfolio-asg-cpu-high` | `CPUUtilization` | Greater than 70% for 2 consecutive 5-minute periods |
+
+The healthy-host alarm detects a loss of redundancy before the application becomes completely unavailable.
+
+## Deployment evidence
+
+### Networking
+
+![VPC resource map](docs/screenshots/01-vpc-resource-map.png)
+
+![Public subnets](docs/screenshots/02-public-subnets.png)
+
+![Public route table](docs/screenshots/03-public-route-table.png)
+
+### Load balancing and availability
+
+![Active Application Load Balancer](docs/screenshots/04-alb-active.png)
+
+![Healthy target group](docs/screenshots/05-targets-healthy.png)
+
+![Auto Scaling capacity](docs/screenshots/06-asg-capacity.png)
+
+![Auto Scaling instances across Availability Zones](docs/screenshots/07-asg-multi-az.png)
+
+### Monitoring and management
+
+![CloudWatch alarms](docs/screenshots/08-cloudwatch-alarms.png)
+
+![Session Manager validation](docs/screenshots/09-session-manager-validation.png)
+
+### Application and resilience testing
+
+![Application through ALB](docs/screenshots/10-application-alb.png)
+
+![Load balancing across hostnames](docs/screenshots/11-load-balancing-hostname.png)
+
+![Auto Scaling self-healing activity](docs/screenshots/12-asg-self-healing-activity.png)
+
+## Run the application locally
+
+Build the Docker image:
+
+```bash
+cd app
+docker build -t portfolio-ha-webapp:v1 .
+```
+
+Run the container:
+
+```bash
+docker run -d \
+  --name portfolio-ha-webapp \
+  -p 8080:8000 \
+  portfolio-ha-webapp:v1
+```
+
+Test the health endpoint:
+
+```bash
+curl http://localhost:8080/health
+```
+
+Open the application:
+
+```text
+http://localhost:8080
+```
+
+## Key lessons learned
+
+- A subnet becomes public through its route table, not through its name
+- High availability requires resources across multiple Availability Zones
+- Security-group references are more maintainable than hard-coded IP addresses
+- IAM roles remove the need for long-lived credentials on EC2
+- Application health checks are more useful than checking only whether an instance is running
+- Auto Scaling can provide self-healing even without a dynamic scaling policy
+- User data allows replacement instances to configure themselves consistently
+- Monitoring should detect loss of redundancy before total application failure
+- Infrastructure should be documented and tested, not merely deployed
+
+## Current limitations and future improvements
+
+The current version is designed for learning and portfolio demonstration.
+
+Production improvements would include:
+
+- Private subnets for EC2 instances
+- NAT Gateways or VPC endpoints for controlled outbound access
+- HTTPS using AWS Certificate Manager
+- A custom domain using Route 53
+- Container images stored in Amazon ECR
+- Centralised CloudWatch log collection
+- Custom IAM policies instead of relying only on AWS-managed policies
+- Automated deployment through a CI/CD pipeline
+- Infrastructure fully managed with Terraform
