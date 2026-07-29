@@ -33,3 +33,9 @@ variable "public_subnet_2_cidr" {
   type        = string
   default     = "10.30.2.0/24"
 }
+
+variable "instance_type" {
+  description = "EC2 instance type used by the Auto Scaling Group."
+  type        = string
+  default     = "t3.micro"
+}

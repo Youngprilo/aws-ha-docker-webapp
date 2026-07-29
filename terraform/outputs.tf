@@ -45,3 +45,18 @@ output "ec2_instance_profile_name" {
   description = "Name of the EC2 IAM instance profile."
   value       = aws_iam_instance_profile.ec2.name
 }
+
+output "amazon_linux_2023_ami_id" {
+  description = "Amazon Linux 2023 AMI selected through the SSM public parameter."
+  value       = nonsensitive(data.aws_ssm_parameter.amazon_linux_2023.value)
+}
+
+output "launch_template_id" {
+  description = "ID of the EC2 launch template."
+  value       = aws_launch_template.web.id
+}
+
+output "launch_template_latest_version" {
+  description = "Latest version of the EC2 launch template."
+  value       = aws_launch_template.web.latest_version
+}
